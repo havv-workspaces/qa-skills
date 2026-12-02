@@ -1,0 +1,20 @@
+{
+  "name": "playwright-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin: reproduce, test-cases and debug-web skills driven by Playwright",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "playwright test",
+    "fixture": "node fixtures/app/start.ts",
+    "measure": "node harness/measure.ts",
+    "validate": "node scripts/validate-plugin.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

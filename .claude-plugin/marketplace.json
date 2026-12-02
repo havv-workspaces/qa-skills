@@ -1,0 +1,13 @@
+{
+  "name": "playwright-ai-marketplace",
+  "description": "Local marketplace for the playwright-ai plugin",
+  "owner": { "name": "owner" },
+  "plugins": [
+    {
+      "name": "playwright-ai",
+      "description": "Reproduce web bugs with Playwright, write FE and BE test cases, debug to root cause",
+      "version": "0.1.0",
+      "source": "./"
+    }
+  ]
+}
