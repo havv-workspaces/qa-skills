@@ -1,25 +1,37 @@
 # playwright-ai
 
-CLI sinh và chạy test Playwright bằng AI: nhận đặc tả (spec) hoặc mô tả màn hình, sinh ca test, chạy, và báo cáo.
+A Claude Code plugin with skills that use Playwright to handle web bugs with measured evidence:
 
-> Trạng thái: khung dự án, chưa có mã. Kiến trúc tổng thể nằm ở README của repo `workspaces`.
+- `reproduce`: reproduce a bug from a description/log, record steps, screenshots, trace, requests.
+- `test-cases`: FE (Playwright UI) and BE (direct API) tests, incl. a regression test that fails before and passes after the fix.
+- `debug-web`: root-cause workflow combining both; complements `superpowers:systematic-debugging`.
 
-## Cấu trúc
+Helper scripts in `scripts/` run Playwright and emit JSON so conclusions rest on real numbers. No Anthropic API key is used.
+
+## Layout
 
 ```
-src/        spec -> sinh ca test -> chạy Playwright -> báo cáo
-fixtures/   app mẫu có lỗi cài sẵn để đo chất lượng
-test/
+.claude-plugin/   plugin.json, marketplace.json (the only place with the plugin name)
+skills/           reproduce, test-cases, debug-web
+scripts/          repro.ts, run-tests.ts, validate-plugin.ts, install-local.ts
+fixtures/app/     sample shop (FE + API) with 10 switchable bugs; checks.ts = golden checks
+test/             golden suite + script/plugin tests  (pnpm test)
+harness/          quality measurement via `claude -p` (not run yet)
+docs/             design.md, bugs.md, install.md, measure.md
 ```
 
-## Đo chất lượng
+## Develop
 
-Số lỗi cài sẵn trong `fixtures/` mà bộ test sinh ra bắt được (ví dụ 7/10), cùng tỷ lệ ca sinh ra chạy được ngay.
+```
+pnpm install --ignore-workspace
+pnpm exec playwright install chromium
+pnpm test          # 110 golden cases + script and plugin checks
+pnpm validate      # plugin structure
+```
 
-## Cấu hình
+Install the plugin: see [docs/install.md](docs/install.md). Measuring quality: [docs/measure.md](docs/measure.md).
+Injected bugs: [docs/bugs.md](docs/bugs.md).
 
-Đặt khoá API trong `.env` (xem `.env.example`); không commit `.env`.
+## License
 
-## Giấy phép
-
-Chỉ dùng cá nhân, bảo lưu mọi quyền (xem LICENSE).
+Personal use only, all rights reserved (see LICENSE).

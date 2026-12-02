@@ -1,6 +1,6 @@
 # CLAUDE.md — playwright-ai
 
-> Submodule của workspace `workspaces`. Công nghệ: TypeScript (strict), Playwright, Anthropic SDK, Node >= 20.
+> Submodule của workspace `workspaces`. Là một plugin Claude Code (skills + script hỗ trợ). Công nghệ: TypeScript (strict, chạy trực tiếp bằng Node >= 22.18, không build), Playwright. KHÔNG dùng Anthropic API/SDK, không cần ANTHROPIC_API_KEY.
 
 # Language (MUST FOLLOW)
 
@@ -24,12 +24,13 @@
 
 # Stack & Conventions
 
-- Khoá API chỉ đọc từ biến môi trường (`ANTHROPIC_API_KEY`) qua `.env` đã ignore; cập nhật `.env.example` khi thêm biến.
-- Mặc định model mới nhất của Anthropic; đặt tên model ở một chỗ cấu hình.
-- Ca test sinh ra phải được kiểm tra (biên dịch + chạy thử) trước khi báo "đạt"; không tin đầu ra của AI mà chưa chạy.
-- Dữ liệu gửi cho AI chỉ gồm spec/DOM của app đang test; không gửi secret, dữ liệu cá nhân.
-- `fixtures/` chứa app mẫu có lỗi cài sẵn; mọi chỉ số chất lượng đo trên đó, ghi kèm cách tái hiện.
-- Lệnh (dự kiến): `pnpm install`, `pnpm test`, `pnpm exec playwright install`.
+- Cấu trúc: `.claude-plugin/` (plugin.json + marketplace.json), `skills/<tên>/SKILL.md` (viết bằng tiếng Anh, cho Claude đọc), `scripts/` (repro.ts, run-tests.ts, ...), `fixtures/app`, `test/`, `harness/`, `docs/`.
+- Tên plugin chỉ đặt ở `.claude-plugin/plugin.json` và `marketplace.json`; đừng rải tên cứng ở nơi khác (repo sẽ được đổi tên).
+- Skill phải dựa vào số liệu thật từ script (JSON của repro.ts / run-tests.ts), không để Claude tự nhận định.
+- Ca test sinh ra phải được chạy thật (biên dịch + chạy) trước khi báo "đạt"; test hồi quy phải fail trước / pass sau khi sửa.
+- `fixtures/` chứa app mẫu có 10 lỗi cài sẵn (docs/bugs.md); mọi chỉ số chất lượng đo trên đó. Thêm/sửa lỗi phải cập nhật bugs.ts, checks.ts, docs/bugs.md và giữ `pnpm test` xanh.
+- `harness/measure.ts` gọi `claude -p` tốn lượt dùng của user: chỉ chạy khi user yêu cầu (xem docs/measure.md).
+- Lệnh: `pnpm install --ignore-workspace` (giữ lockfile trong repo này), `pnpm exec playwright install chromium`, `pnpm test`, `pnpm validate`.
 
 # Git workflow (MANDATORY)
 
