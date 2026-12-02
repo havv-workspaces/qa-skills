@@ -1,0 +1,9 @@
+{
+  "baseUrl": "http://127.0.0.1:4173",
+  "steps": [
+    { "do": "api", "method": "POST", "url": "/api/reset" },
+    { "do": "goto", "url": "/" },
+    { "do": "click", "target": { "role": "button", "name": "Add to cart", "nth": 0 } },
+    { "do": "expect", "kind": "text", "target": { "css": "#cart-badge" }, "value": "1", "note": "badge shows 1 after adding" }
+  ]
+}

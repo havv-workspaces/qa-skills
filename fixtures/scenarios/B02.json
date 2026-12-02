@@ -1,0 +1,9 @@
+{
+  "baseUrl": "http://127.0.0.1:4173",
+  "steps": [
+    { "do": "api", "method": "POST", "url": "/api/reset" },
+    { "do": "api", "method": "POST", "url": "/api/cart", "body": { "productId": 1, "quantity": 2 } },
+    { "do": "api", "method": "POST", "url": "/api/cart", "body": { "productId": 2, "quantity": 1 } },
+    { "do": "api", "url": "/api/cart", "expectStatus": 200, "expectJson": { "total": 12997 } }
+  ]
+}
