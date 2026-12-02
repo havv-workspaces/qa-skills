@@ -1,4 +1,4 @@
-# playwright-ai
+# qa-skills
 
 A Claude Code plugin with skills that use Playwright to handle web bugs with measured evidence:
 

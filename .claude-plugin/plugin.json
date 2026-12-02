@@ -1,5 +1,5 @@
 {
-  "name": "playwright-ai",
+  "name": "qa-skills",
   "description": "Skills that reproduce web bugs with Playwright, derive FE and BE test cases from them, and debug web apps to root cause using measured evidence",
   "version": "0.1.0",
   "keywords": ["playwright", "debugging", "testing", "reproduce", "web"]

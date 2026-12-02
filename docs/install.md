@@ -15,7 +15,7 @@ Equivalent, inside Claude Code:
 
 ```
 /plugin marketplace add D:\Workspaces\node\apps\playwright-ai
-/plugin install playwright-ai@playwright-ai-marketplace
+/plugin install qa-skills@qa-skills-marketplace
 ```
 
 The names come from `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (the only places that hold
@@ -23,7 +23,7 @@ the plugin name; edit both when the repo/plugin is renamed, then re-run the inst
 
 Try without installing: `claude --plugin-dir D:\Workspaces\node\apps\playwright-ai`.
 
-After install the skills appear as `playwright-ai:reproduce`, `playwright-ai:test-cases`, `playwright-ai:debug-web`
+After install the skills appear as `qa-skills:reproduce`, `qa-skills:test-cases`, `qa-skills:debug-web`
 (prefix = plugin name). Updating: `/plugin marketplace update` then reinstall, or re-add the local path.
 Check the package before installing: `pnpm validate`.
 

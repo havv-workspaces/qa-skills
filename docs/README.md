@@ -1,3 +1,3 @@
-# docs — playwright-ai
+# docs — qa-skills
 
-Tài liệu thiết kế và ghi chú của playwright-ai.
+Tài liệu thiết kế và ghi chú của qa-skills.

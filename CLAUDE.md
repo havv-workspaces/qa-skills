@@ -1,4 +1,4 @@
-# CLAUDE.md — playwright-ai
+# CLAUDE.md — qa-skills
 
 > Submodule của workspace `workspaces`. Là một plugin Claude Code (skills + script hỗ trợ). Công nghệ: TypeScript (strict, chạy trực tiếp bằng Node >= 22.18, không build), Playwright. KHÔNG dùng Anthropic API/SDK, không cần ANTHROPIC_API_KEY.
 
