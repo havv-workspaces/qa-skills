@@ -8,6 +8,28 @@ A Claude Code plugin with skills that use Playwright to handle web bugs with mea
 
 Helper scripts in `scripts/` run Playwright and emit JSON so conclusions rest on real numbers. No Anthropic API key is used.
 
+## Status
+
+- Done: 3 skills, helper scripts, sample app with 10 switchable bugs, golden suite (115 tests, offline apart from a local Chromium), measurement harness.
+- **Not verified yet**: the harness (`harness/measure.ts`, runs `claude -p`, costs usage) has not been run, so there is no measured "bugs caught out of 10" or "runs immediately" figure. The skills have not been timed against a real bug report from a real project.
+
+## Install
+
+The plugin is installed with the Claude Code plugin commands (`claude plugin ...` in a terminal, or `/plugin ...` inside a Claude Code chat). Install it in the project you debug, which also needs `@playwright/test` and Chromium (`npm i -D @playwright/test && npx playwright install chromium`).
+
+```
+# from a local checkout (replace the path with this repo's folder)
+claude plugin marketplace add D:\Workspaces\node\apps\qa-skills          # Windows
+claude plugin marketplace add ~/workspaces/node/apps/qa-skills          # macOS / Linux
+claude plugin install qa-skills@qa-skills-marketplace
+
+# or from GitHub (private repo: needs read access; "#dev" selects the dev branch)
+claude plugin marketplace add "https://github.com/havv-workspaces/qa-skills.git#dev"
+claude plugin install qa-skills@qa-skills-marketplace
+```
+
+On Windows, installing from a local checkout that has `node_modules` (pnpm symlinks) can fail with `EPERM ... symlink`; the Claude Code installer copies the folder. Installing from GitHub does not have this problem because a clone has no `node_modules`. The GitHub default branch (`main`) can be older than `dev`; use `#dev` until `main` is merged. Open a new Claude Code session after installing; the skills appear as `qa-skills:reproduce`, `qa-skills:test-cases`, `qa-skills:debug-web`. Details: [docs/install.md](docs/install.md).
+
 ## Layout
 
 ```
@@ -29,8 +51,8 @@ pnpm test          # 110 golden cases + script and plugin checks
 pnpm validate      # plugin structure
 ```
 
-Install the plugin: see [docs/install.md](docs/install.md). Measuring quality: [docs/measure.md](docs/measure.md).
-Injected bugs: [docs/bugs.md](docs/bugs.md).
+`pnpm` here means `corepack pnpm` if you have no global pnpm (corepack comes with Node 22 and 24).
+Measuring quality: [docs/measure.md](docs/measure.md). Injected bugs: [docs/bugs.md](docs/bugs.md).
 
 ## License
 
