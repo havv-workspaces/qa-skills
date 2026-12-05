@@ -14,3 +14,6 @@ repro-out/
 
 # local Claude Code settings (never publish)
 .claude/
+# machine-local agent instructions
+AGENTS.md
+CLAUDE.md
