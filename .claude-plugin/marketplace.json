@@ -1,13 +1,17 @@
 {
   "name": "qa-skills-marketplace",
-  "description": "Local marketplace for the qa-skills plugin",
-  "owner": { "name": "owner" },
+  "description": "Marketplace for the qa-skills plugin (reproduce, test-cases and debug-web skills), installable from GitHub",
+  "owner": { "name": "Vu Van Ha" },
   "plugins": [
     {
       "name": "qa-skills",
       "description": "Reproduce web bugs with Playwright, write FE and BE test cases, debug to root cause",
       "version": "0.1.0",
-      "source": "./"
+      "source": "./",
+      "author": { "name": "Vu Van Ha" },
+      "license": "MIT",
+      "homepage": "https://github.com/havv-workspaces/qa-skills",
+      "repository": "https://github.com/havv-workspaces/qa-skills"
     }
   ]
 }
