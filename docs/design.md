@@ -70,3 +70,19 @@ It has NOT been run for real (uses the user's Claude quota).
 ## Out of scope now
 
 Real measurement run, publishing the plugin, hooks (none needed yet), changing the root workspace files.
+
+## Temp files and process hygiene
+
+- `scripts/run-tests.ts`: the JSON report lives in a private `pwrun-*` temp dir that is removed in a `finally` (also on
+  error/timeout). The Playwright child is killed after a timeout (default 5 min; `--timeout-ms` or env
+  `QA_RUN_TIMEOUT_MS`) and the summary then carries an explicit `timeout:` error.
+- `scripts/repro.ts`: the browser is always closed (`try/finally`); a global watchdog (default 120 s; `--timeout-ms` or
+  `QA_REPRO_TIMEOUT_MS`) closes it and ends the run as inconclusive. The script never deletes an `--out` dir (that is the
+  user's evidence). Without `--out` it writes to `<tmpdir>/qa-skills-repro-XXXX` and prints the path plus a cleanup hint
+  (`evidence.cleanup`); the old default `./repro-out` is gone.
+- Behaviour change: the default `trace.zip` no longer embeds screenshots and DOM snapshots (large); it keeps actions,
+  network and console. Pass `--trace-full` for the full trace. Per-step/final screenshots are still saved as PNG files, so
+  the skills' evidence is unchanged for normal use.
+- Tests track every temp dir they create (`test/tmp.ts`) and remove exactly those in `afterAll`. `test/global-tmp-guard.ts`
+  snapshots `repro-*`, `pwrun-*`, `qa-skills-repro-*` in `os.tmpdir()` before the suite and FAILS the run if new ones
+  remain after it (do not run another instance concurrently).

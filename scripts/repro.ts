@@ -1,8 +1,15 @@
 // Run a reproduction scenario in Chromium and record evidence.
-// Usage: node scripts/repro.ts --scenario <file.json> [--out <dir>] [--headed]
+// Usage: node scripts/repro.ts --scenario <file.json> [--out <dir>] [--headed] [--trace-full] [--timeout-ms <n>]
 // Output: <out>/result.json (also printed), screenshots, trace.zip.
+// --out: the user's evidence dir, never deleted by this script. Without --out a fresh temp dir
+//   <tmpdir>/qa-skills-repro-XXXX is created; its path and a cleanup hint are printed (evidence.cleanup).
+// --trace-full: also record screenshots+DOM snapshots in trace.zip (large). Default trace holds actions/network only;
+//   the per-step and final screenshots are always saved as separate PNG files.
+// --timeout-ms (env QA_REPRO_TIMEOUT_MS): global limit for the whole run, default 120000; on expiry the browser is
+//   closed and the run ends as inconclusive (exit 2).
 // Exit codes: 0 = not reproduced, 1 = reproduced (an expectation failed), 2 = inconclusive / setup error.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fail, loadPlaywrightTest } from './lib/pw.ts';
 
@@ -50,8 +57,10 @@ try {
   fail(`cannot read scenario: ${(e as Error).message}`);
 }
 if (!scenario.baseUrl || !Array.isArray(scenario.steps)) fail('scenario needs baseUrl and steps[]');
-const out = path.resolve(opt('out') ?? 'repro-out');
+const userOut = opt('out');
+const out = userOut ? path.resolve(userOut) : fs.mkdtempSync(path.join(os.tmpdir(), 'qa-skills-repro-'));
 fs.mkdirSync(out, { recursive: true });
+const globalTimeoutMs = Number(opt('timeout-ms') ?? process.env.QA_REPRO_TIMEOUT_MS) || 120_000;
 
 const { chromium, expect } = await loadPlaywrightTest();
 const timeout = scenario.timeoutMs ?? 3000;
@@ -66,7 +75,14 @@ const isSubset = (exp: unknown, act: unknown): boolean => {
 
 const browser = await chromium.launch({ headless: !args.includes('--headed') });
 const context = await browser.newContext({ baseURL: scenario.baseUrl });
-await context.tracing.start({ screenshots: true, snapshots: true });
+const traceFull = args.includes('--trace-full');
+await context.tracing.start({ screenshots: traceFull, snapshots: traceFull });
+const watchdog = setTimeout(async () => {
+  const msg = `global timeout: run killed after ${globalTimeoutMs} ms (--timeout-ms / QA_REPRO_TIMEOUT_MS)`;
+  console.log(JSON.stringify({ ok: false, outcome: 'inconclusive', reproduced: false, error: msg, evidence: { dir: out } }, null, 2));
+  await Promise.race([browser.close().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
+  process.exit(2);
+}, globalTimeoutMs);
 const page = await context.newPage();
 page.setDefaultTimeout(timeout);
 
@@ -121,6 +137,8 @@ const snap = async (name: string) => {
   return f;
 };
 
+let finalUrl = '';
+try {
 for (const [index, step] of scenario.steps.entries()) {
   const r: StepResult = { index, step, status: 'ok' };
   try {
@@ -178,8 +196,11 @@ for (const [index, step] of scenario.steps.entries()) {
 
 results.push({ index: results.length, step: { do: 'screenshot', name: 'final' }, status: 'ok', screenshot: await snap('final') });
 await context.tracing.stop({ path: path.join(out, 'trace.zip') });
-const finalUrl = page.url();
-await browser.close();
+finalUrl = page.url();
+} finally {
+  clearTimeout(watchdog);
+  await browser.close().catch(() => undefined);
+}
 
 const failed = results.filter((r) => r.status === 'expectation-failed');
 const errored = results.filter((r) => r.status === 'error');
@@ -194,7 +215,8 @@ const summary = {
   steps: results,
   console: console_,
   network,
-  evidence: { dir: out, trace: path.join(out, 'trace.zip'), viewTrace: `npx playwright show-trace "${path.join(out, 'trace.zip')}"` },
+  evidence: { dir: out, trace: path.join(out, 'trace.zip'), viewTrace: `npx playwright show-trace "${path.join(out, 'trace.zip')}"`,
+    ...(userOut ? {} : { cleanup: `temp evidence dir, delete when done: ${out}` }) },
 };
 fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(summary, null, 2));
 console.log(JSON.stringify(summary, null, 2));

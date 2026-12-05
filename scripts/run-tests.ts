@@ -1,5 +1,5 @@
 // Run a Playwright test dir/file and print a compact JSON summary taken from Playwright's own JSON reporter.
-// Usage: node scripts/run-tests.ts [--config <playwright.config>] [--out <summary.json>] [-- <extra playwright args / paths>]
+// Usage: node scripts/run-tests.ts [--config <playwright.config>] [--out <summary.json>] [--timeout-ms <n>] [-- <extra playwright args / paths>]
 // Exit codes: 0 = all executed tests passed, 1 = some failed, 2 = could not run / nothing executed.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -63,25 +63,52 @@ export function summarize(json: { suites?: JsonSuite[]; errors?: { message?: str
   };
 }
 
-/** Run Playwright in `cwd` and return the summary. Env is passed through (e.g. BASE_URL). */
-export function runPlaywright(cwd: string, extra: string[], env: NodeJS.ProcessEnv = {}): RunSummary {
+export const DEFAULT_TIMEOUT_MS = 5 * 60_000;
+
+/**
+ * Run Playwright in `cwd` and return the summary. Env is passed through (e.g. BASE_URL).
+ * The JSON report goes to a private temp dir that is always removed (also on error/timeout).
+ * Timeout: opts.timeoutMs, else env QA_RUN_TIMEOUT_MS, else 5 minutes; on expiry the child is killed and the
+ * summary has an explicit error.
+ */
+export function runPlaywright(
+  cwd: string,
+  extra: string[],
+  env: NodeJS.ProcessEnv = {},
+  opts: { timeoutMs?: number } = {},
+): RunSummary {
   const cli = resolvePw('@playwright/test/cli');
-  const jsonFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pwrun-')), 'report.json');
-  const r = spawnSync(process.execPath, [cli, 'test', '--reporter=json', ...extra], {
-    cwd,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, ...env, PLAYWRIGHT_JSON_OUTPUT_NAME: jsonFile },
-  });
-  let json: Parameters<typeof summarize>[0] = {};
+  const timeoutMs = opts.timeoutMs ?? (Number(process.env.QA_RUN_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pwrun-'));
   try {
-    json = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
-  } catch {
-    // no report: crashed before running
+    const jsonFile = path.join(tmp, 'report.json');
+    const r = spawnSync(process.execPath, [cli, 'test', '--reporter=json', ...extra], {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: timeoutMs,
+      killSignal: 'SIGKILL',
+      env: { ...process.env, ...env, PLAYWRIGHT_JSON_OUTPUT_NAME: jsonFile },
+    });
+    let json: Parameters<typeof summarize>[0] = {};
+    try {
+      json = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
+    } catch {
+      // no report: crashed before running or killed
+    }
+    const s = summarize(json, r.status ?? 2);
+    if ((r.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') {
+      s.ok = false;
+      s.errors.push(`timeout: Playwright run killed after ${timeoutMs} ms (set --timeout-ms or QA_RUN_TIMEOUT_MS)`);
+    } else if (r.error) {
+      s.ok = false;
+      s.errors.push(`spawn error: ${r.error.message}`);
+    }
+    if (s.total === 0 && s.errors.length === 0) s.stderrTail = (r.stderr || r.stdout || '').slice(-1500);
+    return s;
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
-  const s = summarize(json, r.status ?? 2);
-  if (s.total === 0 && s.errors.length === 0) s.stderrTail = (r.stderr || r.stdout || '').slice(-1500);
-  return s;
 }
 
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
@@ -95,7 +122,8 @@ if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1])))
   };
   const config = opt('config');
   if (config && !fs.existsSync(config)) fail(`config not found: ${config}`);
-  const s = runPlaywright(process.cwd(), [...(config ? ['--config', config] : []), ...rest]);
+  const t = opt('timeout-ms');
+  const s = runPlaywright(process.cwd(), [...(config ? ['--config', config] : []), ...rest], {}, t ? { timeoutMs: Number(t) } : {});
   const text = JSON.stringify(s, null, 2);
   if (opt('out')) fs.writeFileSync(opt('out')!, text);
   console.log(text);

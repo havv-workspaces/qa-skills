@@ -42,6 +42,10 @@ harness/          quality measurement via `claude -p` (not run yet)
 docs/             design.md, bugs.md, install.md, measure.md
 ```
 
+## Temp files
+
+`run-tests.ts` cleans its temp report and has a timeout; `repro.ts` always closes the browser, has a global timeout, keeps your `--out` dir and otherwise writes to a named `qa-skills-repro-*` temp dir whose path it prints (delete it when done). Default traces are lean; add `--trace-full` for screenshots/snapshots. See docs/design.md.
+
 ## Develop
 
 ```
