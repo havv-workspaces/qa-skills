@@ -1,5 +1,9 @@
 # qa-skills
 
+MIT licensed · version 0.1.x (early) · [tóm tắt tiếng Việt](#tiếng-việt-tóm-tắt)
+
+> Not affiliated with or endorsed by Anthropic.
+
 A Claude Code plugin with skills that use Playwright to handle web bugs with measured evidence:
 
 - `reproduce`: reproduce a bug from a description/log, record steps, screenshots, trace, requests.
@@ -10,7 +14,7 @@ Helper scripts in `scripts/` run Playwright and emit JSON so conclusions rest on
 
 ## Status
 
-- Done: 3 skills, helper scripts, sample app with 10 switchable bugs, golden suite (115 tests, offline apart from a local Chromium), measurement harness.
+- Done: 3 skills, helper scripts, sample app with 10 switchable bugs, golden suite (offline apart from a local Chromium), measurement harness.
 - **Not verified yet**: the harness (`harness/measure.ts`, runs `claude -p`, costs usage) has not been run, so there is no measured "bugs caught out of 10" or "runs immediately" figure. The skills have not been timed against a real bug report from a real project.
 
 ## Install
@@ -18,17 +22,16 @@ Helper scripts in `scripts/` run Playwright and emit JSON so conclusions rest on
 The plugin is installed with the Claude Code plugin commands (`claude plugin ...` in a terminal, or `/plugin ...` inside a Claude Code chat). Install it in the project you debug, which also needs `@playwright/test` and Chromium (`npm i -D @playwright/test && npx playwright install chromium`).
 
 ```
-# from a local checkout (replace the path with this repo's folder)
-claude plugin marketplace add D:\Workspaces\node\apps\qa-skills          # Windows
-claude plugin marketplace add ~/workspaces/node/apps/qa-skills          # macOS / Linux
+# from GitHub (recommended)
+claude plugin marketplace add https://github.com/havv-workspaces/qa-skills.git
 claude plugin install qa-skills@qa-skills-marketplace
 
-# or from GitHub (private repo: needs read access; "#dev" selects the dev branch)
-claude plugin marketplace add "https://github.com/havv-workspaces/qa-skills.git#dev"
+# or from a local checkout (replace the path with the folder of your clone)
+claude plugin marketplace add <path-to-your-clone>
 claude plugin install qa-skills@qa-skills-marketplace
 ```
 
-On Windows, installing from a local checkout that has `node_modules` (pnpm symlinks) can fail with `EPERM ... symlink`; the Claude Code installer copies the folder. Installing from GitHub does not have this problem because a clone has no `node_modules`. The GitHub default branch (`main`) can be older than `dev`; use `#dev` until `main` is merged. Open a new Claude Code session after installing; the skills appear as `qa-skills:reproduce`, `qa-skills:test-cases`, `qa-skills:debug-web`. Details: [docs/install.md](docs/install.md).
+On Windows, installing from a local checkout that has `node_modules` (pnpm symlinks) can fail with `EPERM ... symlink`; the Claude Code installer copies the folder. Installing from GitHub does not have this problem because a clone has no `node_modules`. Open a new Claude Code session after installing; the skills appear as `qa-skills:reproduce`, `qa-skills:test-cases`, `qa-skills:debug-web`. Details: [docs/install.md](docs/install.md).
 
 ## Layout
 
@@ -51,7 +54,7 @@ docs/             design.md, bugs.md, install.md, measure.md
 ```
 pnpm install --ignore-workspace
 pnpm exec playwright install chromium
-pnpm test          # 110 golden cases + script and plugin checks
+pnpm test          # golden cases + script and plugin checks
 pnpm validate      # plugin structure
 ```
 
@@ -60,4 +63,12 @@ Measuring quality: [docs/measure.md](docs/measure.md). Injected bugs: [docs/bugs
 
 ## License
 
-Personal use only, all rights reserved (see LICENSE).
+[MIT](LICENSE) © 2026 Vu Van Ha
+
+## Releases
+
+`.github/workflows/version-bump.yml` bumps the patch version on `dev` once per release cycle; `.github/workflows/release.yml` publishes a GitHub Release once a day when the version on `main` has no tag yet.
+
+## Tiếng Việt (tóm tắt)
+
+Plugin Claude Code gồm 3 skill dùng Playwright để xử lý lỗi web dựa trên số liệu đo được: `reproduce` (tái hiện lỗi trong trình duyệt thật), `test-cases` (test front-end và back-end, gồm test hồi quy fail trước/pass sau khi sửa), `debug-web` (tìm nguyên nhân gốc). Kèm ứng dụng cửa hàng mẫu có 10 lỗi cài sẵn để kiểm tra các skill; không dùng API key. **Chưa kiểm chứng:** harness đo chất lượng (`harness/measure.ts`) chưa được chạy nên chưa có tỷ lệ bắt lỗi đo được; các skill chưa được thử với báo cáo lỗi của dự án thật. Mới thử trên Windows. Cài đặt: xem mục Install ở trên.

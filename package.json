@@ -2,6 +2,7 @@
   "name": "qa-skills",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Claude Code plugin: reproduce, test-cases and debug-web skills driven by Playwright",
   "engines": { "node": ">=22.18" },

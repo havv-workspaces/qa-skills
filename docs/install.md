@@ -22,10 +22,10 @@ Equivalent, inside Claude Code:
 
 | OS | Example |
 |---|---|
-| Windows | `D:\Workspaces\node\apps\qa-skills` |
-| macOS / Linux | `~/workspaces/node/apps/qa-skills` (use the absolute path if `~` is not expanded) |
+| Windows | `C:\path\to\qa-skills` |
+| macOS / Linux | `~/path/to/qa-skills` (use the absolute path if `~` is not expanded) |
 
-From GitHub (needs read access to the repo): `/plugin marketplace add havv-workspaces/qa-skills`.
+From GitHub: `/plugin marketplace add havv-workspaces/qa-skills`.
 
 The names come from `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (the only places that hold
 the plugin name; edit both when the plugin is renamed, then re-run the install script).
