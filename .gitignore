@@ -11,7 +11,8 @@ harness-out/
 test-results/
 playwright-report/
 repro-out/
-docs/
+docs/handoff/
+docs/superpowers/
 
 # local Claude Code settings (never publish)
 .claude/
